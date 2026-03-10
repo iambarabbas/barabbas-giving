@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barabbas Road Church - Giving Trends</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            color: #C0A365;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-size: 0.95rem;
+        }
+        
+        .controls {
+            background: #272727;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .controls h2 {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #C0A365;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .year-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+        }
+        
+        .year-btn {
+            background: #333;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 10px 8px;
+            color: #aaa;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .year-btn:hover {
+            background: #444;
+            color: #fff;
+        }
+        
+        .year-btn.selected {
+            background: #C0A365;
+            color: #1a1a1a;
+            border-color: #C0A365;
+        }
+        
+        .quick-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-btn {
+            background: transparent;
+            border: 1px solid #555;
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: #888;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-btn:hover {
+            border-color: #C0A365;
+            color: #C0A365;
+        }
+        
+        .chart-container {
+            background: #272727;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: #272727;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #C0A365;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .stat-change {
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+        
+        .stat-change.positive {
+            color: #4ade80;
+        }
+        
+        .stat-change.negative {
+            color: #f87171;
+        }
+        
+        .table-container {
+            background: #272727;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        
+        .table-container h2 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #C0A365;
+            margin-bottom: 16px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid #444;
+            color: #888;
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        th.number {
+            text-align: right;
+        }
+        
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #333;
+        }
+        
+        td.number {
+            text-align: right;
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+        
+        tr:hover td {
+            background: #333;
+        }
+        
+        .year-cell {
+            font-weight: 600;
+            color: #C0A365;
+        }
+        
+        .total-cell {
+            font-weight: 600;
+            color: #4ade80;
+        }
+        
+        .empty {
+            color: #555;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-wrapper {
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .year-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Barabbas Road Church</h1>
+            <p class="subtitle">Monthly Giving Trends • 2018–2026 (in thousands)</p>
+        </header>
+        
+        <div class="controls">
+            <h2>Select Years to Compare</h2>
+            <div class="year-grid" id="yearGrid"></div>
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="selectAll()">Select All</button>
+                <button class="quick-btn" onclick="selectNone()">Clear</button>
+                <button class="quick-btn" onclick="selectRecent(3)">Last 3 Years</button>
+                <button class="quick-btn" onclick="selectRecent(5)">Last 5 Years</button>
+            </div>
+        </div>
+        
+        <div class="stats-grid" id="statsGrid"></div>
+        
+        <div class="chart-container">
+            <div class="chart-wrapper">
+                <canvas id="givingChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <h2>Monthly Giving by Year (in $1,000s)</h2>
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th class="number">Jan</th>
+                        <th class="number">Feb</th>
+                        <th class="number">Mar</th>
+                        <th class="number">Apr</th>
+                        <th class="number">May</th>
+                        <th class="number">Jun</th>
+                        <th class="number">Jul</th>
+                        <th class="number">Aug</th>
+                        <th class="number">Sep</th>
+                        <th class="number">Oct</th>
+                        <th class="number">Nov</th>
+                        <th class="number">Dec</th>
+                        <th class="number">Total</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        // Giving data (in thousands)
+        const givingData = {
+            2026: [141, 97, null, null, null, null, null, null, null, null, null, null],
+            2025: [182, 92, 132, 147, 89, 154, 145, 100, 131, 115, 207, 480],
+            2024: [203, 103, 149, 159, 166, 117, 123, 121, 125, 106, 127, 283],
+            2023: [142, 81, 89, 99, 113, 101, 96, 120, 135, 200, 145, 195],
+            2022: [96, 86, 146, 96, 106, 113, 84, 96, 91, 107, 200, 187],
+            2021: [104, 66, 98, 75, 113, 110, 88, 103, 82, 83, 130, 198],
+            2020: [68, 64, 96, 78, 96, 82, 69, 93, 77, 81, 97, 105],
+            2019: [75, 61, 74, 81, 79, 54, 74, 75, 73, 68, 74, 98],
+            2018: [69, 49, 63, 73, 69, 56, 59, 72, 59, 66, 58, 97]
+        };
+        
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const years = Object.keys(givingData).map(Number).sort((a, b) => b - a);
+        let selectedYears = [2026, 2025, 2024];
+        
+        const colors = {
+            2026: '#C0A365',
+            2025: '#4ade80',
+            2024: '#60a5fa',
+            2023: '#f472b6',
+            2022: '#a78bfa',
+            2021: '#fb923c',
+            2020: '#94a3b8',
+            2019: '#2dd4bf',
+            2018: '#fbbf24'
+        };
+        
+        let chart;
+        
+        function init() {
+            renderYearButtons();
+            renderStats();
+            renderChart();
+            renderTable();
+        }
+        
+        function renderYearButtons() {
+            const grid = document.getElementById('yearGrid');
+            grid.innerHTML = years.map(year => `
+                <button class="year-btn ${selectedYears.includes(year) ? 'selected' : ''}" 
+                        onclick="toggleYear(${year})" 
+                        data-year="${year}">
+                    ${year}
+                </button>
+            `).join('');
+        }
+        
+        function toggleYear(year) {
+            const idx = selectedYears.indexOf(year);
+            if (idx > -1) {
+                selectedYears.splice(idx, 1);
+            } else {
+                selectedYears.push(year);
+            }
+            selectedYears.sort((a, b) => b - a);
+            renderYearButtons();
+            renderStats();
+            renderChart();
+        }
+        
+        function selectAll() {
+            selectedYears = [...years];
+            renderYearButtons();
+            renderStats();
+            renderChart();
+        }
+        
+        function selectNone() {
+            selectedYears = [];
+            renderYearButtons();
+            renderStats();
+            renderChart();
+        }
+        
+        function selectRecent(n) {
+            selectedYears = years.slice(0, n);
+            renderYearButtons();
+            renderStats();
+            renderChart();
+        }
+        
+        function getYearTotal(year) {
+            return givingData[year].filter(v => v !== null).reduce((a, b) => a + b, 0);
+        }
+        
+        function getYearAverage(year) {
+            const values = givingData[year].filter(v => v !== null);
+            return values.length > 0 ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
+        }
+        
+        function renderStats() {
+            const grid = document.getElementById('statsGrid');
+            
+            if (selectedYears.length === 0) {
+                grid.innerHTML = '<div class="stat-card"><div class="stat-label">Select years to see stats</div></div>';
+                return;
+            }
+            
+            const currentYear = selectedYears[0];
+            const currentTotal = getYearTotal(currentYear);
+            const currentAvg = getYearAverage(currentYear);
+            
+            let yoyChange = '';
+            if (selectedYears.length > 1) {
+                const prevYear = selectedYears[1];
+                const prevTotal = getYearTotal(prevYear);
+                const change = ((currentTotal - prevTotal) / prevTotal * 100).toFixed(1);
+                const isPositive = change >= 0;
+                yoyChange = `<div class="stat-change ${isPositive ? 'positive' : 'negative'}">${isPositive ? '↑' : '↓'} ${Math.abs(change)}% vs ${prevYear}</div>`;
+            }
+            
+            // Find highest month
+            let highestMonth = { month: '', value: 0, year: 0 };
+            selectedYears.forEach(year => {
+                givingData[year].forEach((val, idx) => {
+                    if (val !== null && val > highestMonth.value) {
+                        highestMonth = { month: months[idx], value: val, year };
+                    }
+                });
+            });
+            
+            grid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">$${currentTotal.toLocaleString()}K</div>
+                    <div class="stat-label">${currentYear} Total (YTD)</div>
+                    ${yoyChange}
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">$${currentAvg}K</div>
+                    <div class="stat-label">${currentYear} Monthly Average</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">$${highestMonth.value}K</div>
+                    <div class="stat-label">Highest: ${highestMonth.month} ${highestMonth.year}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${selectedYears.length}</div>
+                    <div class="stat-label">Years Selected</div>
+                </div>
+            `;
+        }
+        
+        function renderChart() {
+            const ctx = document.getElementById('givingChart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+            
+            const datasets = selectedYears.map(year => ({
+                label: year.toString(),
+                data: givingData[year],
+                borderColor: colors[year],
+                backgroundColor: colors[year] + '20',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: false
+            }));
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#888',
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#272727',
+                            titleColor: '#C0A365',
+                            bodyColor: '#fff',
+                            borderColor: '#444',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': $' + (context.parsed.y || 0) + 'K';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: '#333'
+                            },
+                            ticks: {
+                                color: '#888'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: '#333'
+                            },
+                            ticks: {
+                                color: '#888',
+                                callback: function(value) {
+                                    return '$' + value + 'K';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            
+            tbody.innerHTML = years.map(year => {
+                const data = givingData[year];
+                const total = getYearTotal(year);
+                
+                return `
+                    <tr>
+                        <td class="year-cell">${year}</td>
+                        ${data.map(val => `
+                            <td class="number ${val === null ? 'empty' : ''}">
+                                ${val !== null ? '$' + val : '—'}
+                            </td>
+                        `).join('')}
+                        <td class="number total-cell">$${total.toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
